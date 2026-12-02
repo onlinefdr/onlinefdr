@@ -3,6 +3,11 @@
 [build]
   publish = "."
 
+# ADMIN_EMAIL (where dashboard codes go) is the public practice address, shown on the site,
+# so Netlify's secrets scan must not treat it as a secret (it failed the deploy on 2 Dec 2026).
+[build.environment]
+  SECRETS_SCAN_OMIT_KEYS = "ADMIN_EMAIL"
+
 # Security headers
 [[headers]]
   for = "/*"
