@@ -133,6 +133,24 @@
     footer .meta{ color:rgba(255,255,255,0.55); }
     @media(max-width:860px){
       .hero-photo::after{ background:linear-gradient(0deg, #FFFFFF 0%, rgba(255,255,255,0.25) 45%, rgba(255,255,255,0) 100%); }
+      /* 2 Dec 2026 (Kevin): smaller headline on phones so the Yes and No buttons show without scrolling */
+      h1{ font-size:min(2.6rem, calc((100vw - 60px) / 11.2)); }
+      .q{ font-size:1.12rem; } .hero-copy{ padding:14px 0 4px; } .eyebrow{ margin-bottom:14px; } .funnel{ padding:22px 22px; } .hero-sub{ margin-top:14px; }
+    }
+    /* 2 Dec 2026 (Kevin): three lines, never wrapped: DON'T PAY / FAMILY LAWYERS / $400-$600 PER HOUR */
+    h1 .nw{ white-space:nowrap; }
+    /* 2 Dec 2026 (Kevin, option A): on wider screens the questions sit under the headline on the left,
+       so the photo on the right is never covered. Phones keep the photo above the text. */
+    @media(min-width:861px){
+      .hero-photo{ inset:0 0 0 50%; }
+      .hero-photo img{ object-position:50% 30%; }
+      .hero-photo::after{ background:linear-gradient(90deg, #FFFFFF 0%, rgba(255,255,255,0) 18%); }
+      .hero-grid{ grid-template-columns:1fr 1fr; grid-template-rows:auto auto; align-content:center; row-gap:0; padding-top:16px; }
+      .hero-copy{ grid-column:1; grid-row:1; padding:28px 0 0; }
+      h1{ font-size:clamp(1.9rem, 3.5vw, 2.9rem); }
+      .hero-sub{ margin-top:16px; }
+      .funnel{ grid-column:1; grid-row:2; margin:28px 0 40px 0; max-width:520px; padding:24px 26px; }
+      .funnel .q{ font-size:1.1rem; }
     }
   </style>
 </head>
@@ -151,7 +169,7 @@
       <div class="hero-grid">
         <div class="hero-copy">
           <span class="eyebrow">Online Family Mediation</span>
-          <h1><span class="terra">Don't pay family lawyers</span> $400&ndash;$600 an hour.</h1>
+          <h1><span class="terra nw">Don't pay</span><br><span class="terra nw">family lawyers</span><br><span class="nw">$400&ndash;$600 per hour.</span></h1>
           <p class="hero-sub">Sort out parenting and property in as little as two months, entirely online, and on terms you reach yourselves. It starts with one free call.</p>
         </div>
 
