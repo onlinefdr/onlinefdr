@@ -118,14 +118,7 @@ NAV_LINKS = """
 
 NAV_CTA = """<a href="tel:1800313015" class="nav-cta" aria-label="Call us on 1 8 0 0 9 5 7 2 5 3"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:6px;vertical-align:-2px"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>1800 313 015</a>"""
 
-GTAG = """  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-5TFC27B41R"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-5TFC27B41R');
-  </script>"""
+GTAG = """  <script src="/t.js" defer></script>"""
 
 MARQUEE_ITEMS = """
       <span class="marquee-item">AGD-Accredited FDRP <span class="marquee-sep">&bull;</span></span>
@@ -3886,7 +3879,7 @@ PRIVACY_HTML = """
       <div class="legal-header-inner">
         <span class="page-label" style="color:var(--ochre-lt)">Legal</span>
         <h1 id="privacy-heading">Privacy Policy</h1>
-        <p class="legal-header-meta">Last updated: November 2026 &bull; Effective: November 2026</p>
+        <p class="legal-header-meta">Last updated: December 2026 &bull; Effective: December 2026</p>
       </div>
     </div>
   </header>
@@ -3948,7 +3941,7 @@ PRIVACY_HTML = """
         <ul>
           <li>Standard web server logs (IP address, browser type, pages visited)</li>
           <li>Information submitted through website forms (contact, complaints, practitioner applications)</li>
-          <li>Usage data collected by Google Analytics (pages viewed, approximate location, device and browser type, and how you arrived at the site)</li>
+          <li>Usage data collected by our own visit counter (pages viewed, how long each page is open and how far it is scrolled, device type, how you arrived at the site, such as from a Google ad or a search, and whether you tap our phone number, open a booking link or send a form). It is linked to a random number kept in your browser, not to your name or contact details.</li>
           <li>Cookie data as described in the Cookies section below</li>
         </ul>
 
@@ -3999,7 +3992,6 @@ PRIVACY_HTML = """
           <li><strong>Google Gemini:</strong> Processing of intake recordings and transcripts may occur on Google infrastructure located outside Australia.</li>
           <li><strong>Stripe:</strong> United States-based payment processor. Stripe complies with applicable cross-border data protection frameworks.</li>
           <li><strong>Netlify:</strong> United States-based website hosting provider.</li>
-          <li><strong>Google Analytics:</strong> Website usage data is processed on Google infrastructure, which may be located outside Australia, including the United States.</li>
         </ul>
         <p>We take reasonable steps to ensure that any overseas recipients of personal information do not breach the Australian Privacy Principles in relation to your information. By using our services, you consent to the cross-border disclosures described above.</p>
 
@@ -4021,11 +4013,10 @@ PRIVACY_HTML = """
           <li><strong>Google Meet:</strong> Video conferencing for sessions. Subject to Google's Privacy Policy.</li>
           <li><strong>Google Gemini:</strong> AI-assisted transcription and annotation of intake sessions only (with your express consent). Subject to Google's Privacy Policy.</li>
           <li><strong>Stripe:</strong> Payment processing, including Buy Now Pay Later providers (Afterpay). See Stripe's Privacy Policy at stripe.com/privacy.</li>
-          <li><strong>Netlify:</strong> Website hosting and form submissions. See Netlify's Privacy Policy at netlify.com.</li>
+          <li><strong>Netlify:</strong> Website hosting, form submissions and our own website visit counter. See Netlify's Privacy Policy at netlify.com.</li>
           <li><strong>Crazytel:</strong> Phone service for our business line. See Crazytel's Privacy Policy at crazytel.com.au.</li>
-          <li><strong>Google Analytics:</strong> Website traffic statistics, used to understand which pages are useful and how visitors find the site. See Google's Privacy Policy at policies.google.com.</li>
         </ul>
-        <p>We have selected these services carefully. We use Google Analytics to measure how the website is used. We do not use advertising or remarketing pixels.</p>
+        <p>We have selected these services carefully. We measure how the website is used with our own visit counter, which sends nothing to Google or any other company. We do not use advertising or remarketing pixels.</p>
 
         <h2 id="your-rights">Your rights</h2>
         <p>Under the Australian Privacy Act 1988 (Cth), you have the right to:</p>
@@ -4047,7 +4038,7 @@ PRIVACY_HTML = """
         <ul>
           <li><strong>Session cookies:</strong> Temporary cookies that expire when you close your browser, used to maintain basic website functionality.</li>
           <li><strong>Google Appointment Scheduling:</strong> If you use our booking system, Google may set cookies as part of their booking functionality.</li>
-          <li><strong>Google Analytics:</strong> Cookies that count visits and record how the site is used, so we can see which pages are useful. You can opt out with Google's browser add-on at tools.google.com/dlpage/gaoptout.</li>
+          <li><strong>Our visit counter:</strong> Not a cookie, but a random number kept in your browser's storage so that repeat visits are counted once. It is not linked to your name or contact details, and you can remove it by clearing your browser's data for this site.</li>
         </ul>
         <p>You can control cookies through your browser settings. Disabling cookies may affect the functionality of our booking system.</p>
 
@@ -4058,13 +4049,14 @@ PRIVACY_HTML = """
           <li>Phone: <a href="tel:1800313015">1800 313 015</a></li>
         </ul>
         <p>If you have a complaint about our handling of your personal information, please contact us in the first instance. If we are unable to resolve your complaint, you may refer it to the Office of the Australian Information Commissioner at <a href="https://www.oaic.gov.au" target="_blank" rel="noopener noreferrer">oaic.gov.au</a>.</p>
-        <p>This policy was last updated in October 2026. We may update it from time to time. The current version will always be available at this address.</p>
+        <p>This policy was last updated in December 2026. We may update it from time to time. The current version will always be available at this address.</p>
         <h2 id="language">Language</h2>
         <p>This policy is published in English, and the English version is the authoritative version. If you read this page using a browser or automated translation, the English text prevails in the event of any inconsistency or ambiguity.</p>
 
         <h2 id="changelog">Change log</h2>
         <p>Substantive changes to this Privacy Policy are recorded here. Minor formatting or typographical corrections may be made without entry.</p>
         <ul class="changelog-list">
+          <li><strong>December 2026 &mdash; Website analytics.</strong> Stopped using Google Analytics. We now measure how the website is used with our own visit counter, which sends nothing to Google or any other company.</li>
           <li><strong>October 2026 &mdash; Website analytics and phone provider.</strong> Disclosed our use of Google Analytics to measure how the website is used, and named Crazytel as our phone provider, replacing Dialpad.</li>
           <li><strong>June 2026 &mdash; Payment providers.</strong> Updated the list of Buy Now Pay Later providers handled through Stripe to reflect those offered at checkout (Afterpay).</li>
           <li><strong>May 2026 &mdash; Initial version.</strong> Privacy Policy published at launch.</li>

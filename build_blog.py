@@ -195,14 +195,7 @@ def load_shell_components():
 
 SHELL = load_shell_components()
 
-GTAG = """  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-5TFC27B41R"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-5TFC27B41R');
-  </script>"""
+GTAG = """  <script src="/t.js" defer></script>"""
 
 
 # ─────────────────────────────────────────────────────────────────

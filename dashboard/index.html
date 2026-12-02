@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>onlinefdr dashboard</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/dashboard/dash.css?v=1">
+<script src="/dashboard/dash.js?v=1" defer></script>
+</head>
+<body>
+<!-- Kevin 2 Dec 2026: onlinefdr's own dashboard, like GetCoPlan's and The Last Step's. Counts only: no names, no emails, nothing sent to Google. -->
+<div id="gate" class="gate">
+  <div class="logo">online<b>fdr</b></div>
+  <h1>Dashboard</h1>
+  <form id="gate-form"><label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <button type="submit" class="b big">Next</button>
+    <p class="err" id="gate-err"></p></form>
+  <form id="code-form" hidden><label for="code">Code</label>
+    <p class="sub" id="code-sub">We emailed you a six-digit code.</p>
+    <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+    <button type="submit" class="b big">Open</button>
+    <p class="err" id="code-err"></p>
+    <p class="sub"><a href="#" id="code-back">Start again</a></p></form>
+</div>
+
+<div id="app" hidden>
+  <div class="top">
+    <span class="mark">online<b>fdr</b></span><strong>Dashboard</strong>
+    <span class="s" id="asat"></span>
+    <span class="r">
+      <select id="period" aria-label="Period"><option value="1">Today</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="0">All time</option></select>
+      <span class="nc">This browser isn't counted</span><button type="button" class="b" id="refresh">Refresh</button><button type="button" class="b" id="out">Sign out</button>
+    </span>
+  </div>
+  <div class="g">
+    <div class="tiles" id="tiles"></div>
+    <div class="c wide"><h2>Each week <small>Monday to Sunday &middot; type the week's spend from Google Ads</small></h2><div id="weeks"></div></div>
+    <div class="c"><h2>Ad keywords <small>the keyword each ad was shown for</small></h2><div id="kw"></div></div>
+    <div class="c"><h2>Leads <small>everyone &middot; from ads</small></h2><div id="leads"></div></div>
+    <div class="c"><h2>Where visitors came from <small>first visit</small></h2><div id="src"></div></div>
+    <div class="c"><h2>Devices</h2><div id="dev"></div></div>
+    <div class="c wide"><h2>Pages <small>time = how long the page was open and on screen</small></h2><div id="pages"></div></div>
+    <div class="c wide"><h2>Each visitor <small>most recent first &middot; tap a row to see their pages &middot; no names, no details</small></h2><div id="who"></div></div>
+  </div>
+  <p class="foot">Leads are actions on the site: tapping the phone number, opening a booking link, sending a form or tapping the email address. A booking link opened is not always a booking made. Visitors are browsers: one person on a phone and a laptop counts twice.</p>
+</div>
+</body>
+</html>
