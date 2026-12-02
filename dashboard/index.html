@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/dashboard/dash.css?v=1">
-<script src="/dashboard/dash.js?v=1" defer></script>
+<link rel="stylesheet" href="/dashboard/dash.css?v=2">
+<script src="/dashboard/dash.js?v=3" defer></script>
 </head>
 <body>
 <!-- Kevin 2 Dec 2026: onlinefdr's own dashboard, like GetCoPlan's and The Last Step's. Counts only: no names, no emails, nothing sent to Google. -->
@@ -39,6 +39,7 @@
     </span>
   </div>
   <div class="g">
+    <div class="alert" id="mailwarn" hidden></div>
     <div class="tiles" id="tiles"></div>
     <div class="c wide"><h2>Each week <small>Monday to Sunday &middot; type the week's spend from Google Ads</small></h2><div id="weeks"></div></div>
     <div class="c"><h2>Ad keywords <small>the keyword each ad was shown for</small></h2><div id="kw"></div></div>

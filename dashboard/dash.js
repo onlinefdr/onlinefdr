@@ -1,12 +1,12 @@
 /* onlinefdr dashboard (Kevin 2 Dec 2026): password, then an emailed code, then the numbers.
-   The pass lives only in this tab (sessionStorage) and lapses after 30 minutes without use.
+   Kevin 2 Dec 2026: the pass is kept in this browser (localStorage) and lasts until Sign out.
    The browser that signs in is marked as Kevin's and is not counted from then on. */
 (function () {
   var EP = '/.netlify/functions/stats';
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var pass = function () { try { return sessionStorage.getItem('ofdr-dash') || ''; } catch (x) { return ''; } };
-  var setPass = function (p) { try { if (p) sessionStorage.setItem('ofdr-dash', p); else sessionStorage.removeItem('ofdr-dash'); } catch (x) {} };
+  var pass = function () { try { return localStorage.getItem('ofdr-dash') || ''; } catch (x) { return ''; } };
+  var setPass = function (p) { try { if (p) localStorage.setItem('ofdr-dash', p); else localStorage.removeItem('ofdr-dash'); } catch (x) {} };
   var vid = function () { try { return localStorage.getItem('ofdr_vid') || ''; } catch (x) { return ''; } };
   var api = function (o) {
     return fetch(EP, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(o) })
@@ -76,6 +76,13 @@
   function draw() {
     var j = D, T = j.tot;
     $('asat').textContent = 'Updated ' + when(j.at);
+    /* Kevin 2 Dec 2026: form emails failing shows here in red until the next one sends */
+    var M = j.mail, mw = $('mailwarn');
+    if (M && M.failed > 0) {
+      mw.hidden = false;
+      mw.innerHTML = '<b>Form emails are not being sent</b>' + n(M.failed) + ' form submission' + (M.failed === 1 ? '' : 's') + ' since ' + when(M.lastFail) +
+        ' did not reach your inbox. They are still saved in Netlify (Forms). Last error: ' + esc(M.err || 'unknown') + '. Usual cause: GMAIL_APP_PASSWORD missing or wrong in Netlify.';
+    } else mw.hidden = true;
     /* tiles */
     var adLeadPeople = T.adLeadVisitors || 0;
     $('tiles').innerHTML = [

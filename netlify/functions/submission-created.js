@@ -527,7 +527,7 @@ async function handleQuote(data, receivedAt) {
   return { statusCode: 200, body: "OK" };
 }
 
-exports.handler = async function (event) {
+async function route(event) {
   const payload = JSON.parse(event.body).payload || {};
   const data = payload.data || {};
   const form = payload.form_name;
@@ -546,9 +546,10 @@ exports.handler = async function (event) {
     return handleStartLead(data, receivedAt);
   }
 
-  // Only the intake form is handled beyond this point; ignore anything else.
+  // Kevin 2 Dec 2026: every other form (callback requests, complaints, and any form added later) is emailed
+  // to the practice too. Nothing is skipped any more.
   if (form && form !== "intake-safety-screen") {
-    return { statusCode: 200, body: "Ignored: " + form };
+    return handleOther(form, data, receivedAt);
   }
 
   const pdf = await buildPdf(data, receivedAt);
@@ -595,3 +596,53 @@ exports.handler = async function (event) {
 
 /* Exported for local testing */
 exports._internal = { buildPdf, buildFlags, SECTIONS };
+
+/* ---- every other form: all fields, as sent, to the practice (Kevin 2 Dec 2026) ---- */
+const FORM_TITLES = { "callback-request": "Callback request", complaints: "Complaint" };
+async function handleOther(form, data, receivedAt) {
+  const title = FORM_TITLES[form] || ("Form \"" + form + "\"");
+  const who = (data.name || data.client_name || "").trim();
+  const email = (data.email || "").trim();
+  const lines = Object.keys(data)
+    .filter((k) => !["bot-field", "form-name", "ip", "user_agent", "referrer"].includes(k))
+    .map((k) => k.replace(/[_-]+/g, " ").replace(/^./, (c) => c.toUpperCase()) + ": " + (String(data[k] == null ? "" : data[k]).trim() || "(blank)"));
+  await makeTransport().sendMail({
+    from: '"Online FDR Website" <' + process.env.GMAIL_USER + ">",
+    to: process.env.DESTINATION_EMAIL || process.env.GMAIL_USER,
+    subject: title + ": " + (who || "no name given"),
+    text: ["New " + title.toLowerCase() + " received " + receivedAt + ".", ""].concat(lines).join("\n"),
+    replyTo: email || undefined,
+  });
+  console.log("Form emailed: " + form);
+  return { statusCode: 200, body: "OK" };
+}
+
+/* ---- Kevin 2 Dec 2026: form emails must never fail silently again. Every send is recorded (store "stats",
+   key mail/status), and the dashboard shows a red warning while emails are failing. Netlify Forms still keeps
+   every submission whatever happens here. ---- */
+async function recordMail(event, ok, form, err) {
+  try {
+    const { getStore, connectLambda } = require("@netlify/blobs");
+    connectLambda(event);
+    const st = getStore({ name: "stats", consistency: "strong" });
+    const r = (await st.get("mail/status", { type: "json" })) || { failed: 0 };
+    const t = Date.now();
+    if (ok) { r.lastOk = t; r.failed = 0; r.forms = []; }
+    else { r.lastFail = t; r.failed = (r.failed || 0) + 1; r.err = String((err && err.message) || err || "").slice(0, 200); r.forms = (r.forms || []).concat(form || "unknown").slice(-20); }
+    await st.setJSON("mail/status", r);
+  } catch (e) { console.log("[mail status] " + e.message); }
+}
+
+exports.handler = async function (event) {
+  let form = "";
+  try { form = (JSON.parse(event.body).payload || {}).form_name || ""; } catch (e) {}
+  try {
+    const out = await route(event);
+    await recordMail(event, true, form);
+    return out;
+  } catch (e) {
+    console.log("FORM EMAIL FAILED (" + form + "): " + e.message);
+    await recordMail(event, false, form, e);
+    return { statusCode: 500, body: "Email failed" };
+  }
+};

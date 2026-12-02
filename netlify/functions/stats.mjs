@@ -14,7 +14,7 @@ import crypto from 'node:crypto';
 import { getStore } from '@netlify/blobs';
 import nodemailer from 'nodemailer';
 
-const TTL = 365 * 864e5, PASS_MIN = 30, CODE_MIN = 10, MAXVIEWS = 300, MAXLEADS = 100;
+const TTL = 365 * 864e5, PASS_MIN = 365 * 24 * 60 /* Kevin 2 Dec 2026: no 30-minute timeout */, CODE_MIN = 10, MAXVIEWS = 300, MAXLEADS = 100;
 const BOT = /bot|crawl|spider|slurp|adsbot|mediapartners|google-inspectiontool|googleother|apis-google|feedfetcher|headlesschrome|lighthouse|pagespeed|preview|facebookexternalhit|curl|wget|python|node-fetch/i;
 const S = () => getStore({ name: 'stats', consistency: 'strong' });
 const now = () => Date.now();
@@ -195,6 +195,7 @@ async function report(daysIn) {
 async function dashData(b) {
   if (!passOk(b.pass)) return json({ error: 'signin' }, 401);
   const out = await report(b.days);
+  try { out.mail = await S().get('mail/status', { type: 'json' }); } catch { out.mail = null; }   // form emails: failing or not
   /* the browser that signed in is Kevin's: it stops being counted, and its row goes */
   if (goodId(b.vid)) { try { await S().setJSON('x/' + b.vid, { at: now() }); await S().delete('v/' + b.vid); } catch {} }
   out.pass = makePass();
