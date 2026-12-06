@@ -72,6 +72,13 @@
   status = 302
   force = true
 
+# Internal notes (see _handover/README.md): in the public repo, but not served on the website
+[[redirects]]
+  from = "/_handover/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
 # 404 fallback — serve the branded 404 page with a real 404 status
 [[redirects]]
   from = "/*"
