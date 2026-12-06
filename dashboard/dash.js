@@ -83,12 +83,25 @@
       mw.innerHTML = '<b>Form emails are not being sent</b>' + n(M.failed) + ' form submission' + (M.failed === 1 ? '' : 's') + ' since ' + when(M.lastFail) +
         ' did not reach your inbox. They are still saved in Netlify (Forms). Last error: ' + esc(M.err || 'unknown') + '. Usual cause: GMAIL_APP_PASSWORD missing or wrong in Netlify.';
     } else mw.hidden = true;
+    /* SMS reminders: red if a text failed in the last day, or the Google script has stopped checking in */
+    var SM = j.sms, sw = $('smswarn'), day = 864e5, nowMs = Date.now();
+    if (SM && SM.lastFail && nowMs - SM.lastFail < day && SM.lastFail > SM.lastSent) {
+      sw.hidden = false;
+      sw.innerHTML = '<b>SMS reminders are failing</b>The last text could not be sent (' + when(SM.lastFail) + '). Last error: ' + esc(SM.err || 'unknown') +
+        '. Check Crazytel (Email-to-SMS) and your Crazytel balance.';
+    } else if (SM && SM.lastRun && nowMs - SM.lastRun > 30 * 60e3) {
+      sw.hidden = false;
+      sw.innerHTML = '<b>SMS reminders have stopped</b>The Google script last checked your calendar ' + when(SM.lastRun) +
+        '. Open script.google.com (hello@onlinefdr.com.au), project "Discovery call SMS reminders", and run install.';
+    } else sw.hidden = true;
     /* tiles */
     var adLeadPeople = T.adLeadVisitors || 0;
     $('tiles').innerHTML = [
       ['Visitors', n(T.visitors), ''], ['Page views', n(T.views), ''], ['People who became a lead', n(T.leadVisitors) + ' <small style="font-size:13px;color:#5B6770">(' + pct(T.leadVisitors, T.visitors) + ')</small>', ''],
       ['From Google Ads', n(T.adVisitors), 'ad'], ['Ad spend', money(j.spendTotal), 'ad'], ['Cost per ad visitor', per(j.spendTotal, T.adVisitors), 'ad'],
-      ['Ad visitors who became a lead', n(adLeadPeople), 'ad'], ['Cost per lead from ads', per(j.spendTotal, adLeadPeople), 'ad']
+      ['Ad visitors who became a lead', n(adLeadPeople), 'ad'], ['Cost per lead from ads', per(j.spendTotal, adLeadPeople), 'ad'],
+      ['SMS reminders sent', SM ? n(SM.sent) + (SM.failed ? ' <small style="font-size:13px;color:#B3261E;letter-spacing:0;font-weight:600">(' + n(SM.failed) + '&nbsp;failed)</small>' : '') : '&ndash;', ''],
+      ['Upcoming calls with SMS reminders', SM ? n(SM.upcoming) : '&ndash;', '']
     ].map(function (x) { return '<div class="t ' + x[2] + '"><div class="v">' + x[1] + '</div><div class="l">' + x[0] + '</div></div>'; }).join('');
 
     /* weeks */

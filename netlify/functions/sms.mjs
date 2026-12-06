@@ -2,6 +2,7 @@
 // The Google script ("Discovery call SMS reminders", in hello@onlinefdr.com.au) calls this every minute:
 //   op 'pending' → returns reschedule requests made at onlinefdr.com.au/c/CODE, so the script can cancel them
 //   op 'sync'    → saves the upcoming bookings that have a reschedule code, and clears requests it has handled
+//   op 'report'  → adds that run's sent / failed text counts, shown on onlinefdr.com.au/dashboard
 // Both sides share a key. The script makes its own and registers it on its first call; after that the
 // website only accepts that key (stored in Netlify Blobs 'sms' / 'key'). To reset, delete that blob.
 import { getStore } from '@netlify/blobs';
@@ -38,6 +39,19 @@ export default async (req) => {
       if (code) { await store.delete('x/' + code); await store.setJSON('gone/' + code, { at: Date.now() }); }
     }
     return json({ ok: true, count: Object.keys(map).length });
+  }
+
+  if (body.op === 'report') {   // texts sent / failed this run, for the dashboard
+    const st = (await store.get('status', { type: 'json' })) || { days: {} };
+    const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Australia/Melbourne' });
+    const d = st.days[day] || (st.days[day] = { sent: 0, failed: 0 });
+    d.sent += Math.max(0, Number(body.sent) || 0);
+    d.failed += Math.max(0, Number(body.failed) || 0);
+    if (body.sent > 0) st.lastSent = Date.now();
+    if (body.failed > 0) { st.lastFail = Date.now(); st.err = String(body.err || '').slice(0, 200); }
+    for (const k of Object.keys(st.days).sort().slice(0, -400)) delete st.days[k];   // keep about a year
+    await store.setJSON('status', st);
+    return json({ ok: true });
   }
 
   return json({ ok: false }, 400);

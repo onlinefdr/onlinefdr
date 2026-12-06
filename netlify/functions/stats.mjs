@@ -196,6 +196,15 @@ async function dashData(b) {
   if (!passOk(b.pass)) return json({ error: 'signin' }, 401);
   const out = await report(b.days);
   try { out.mail = await S().get('mail/status', { type: 'json' }); } catch { out.mail = null; }   // form emails: failing or not
+  try {   // SMS reminders (Google script → sms.mjs): texts sent per day, failures, and when the script last checked in
+    const sms = getStore({ name: 'sms', consistency: 'strong' });
+    const st = (await sms.get('status', { type: 'json' })) || { days: {} };
+    const bk = await sms.get('bookings', { type: 'json' });
+    const from = b.days > 0 ? new Date(now() - (b.days - 1) * 864e5).toLocaleDateString('en-CA', { timeZone: 'Australia/Melbourne' }) : '';
+    let sent = 0, failed = 0;
+    for (const [d, v] of Object.entries(st.days || {})) if (d >= from) { sent += v.sent || 0; failed += v.failed || 0; }
+    out.sms = { sent, failed, lastSent: st.lastSent || 0, lastFail: st.lastFail || 0, err: st.err || '', lastRun: bk ? bk.at : 0, upcoming: bk ? Object.keys(bk.map || {}).length : 0 };
+  } catch { out.sms = null; }
   /* the browser that signed in is Kevin's: it stops being counted, and its row goes */
   if (goodId(b.vid)) { try { await S().setJSON('x/' + b.vid, { at: now() }); await S().delete('v/' + b.vid); } catch {} }
   out.pass = makePass();
