@@ -73,7 +73,7 @@ Text 4 has the Meet link only. Each text is 2 SMS segments (10c).
   `gateway+…@sms.crazytel.com.au` address breaks long lines mid-sentence, and its `+subject`
   option stamps "[04…+subject]" on the front of every text.
 - **The reschedule page lives on the website, not on Google.** Google's own web pages for
-  scripts fail for anyone signed into more than one Google account (most phones), and the
+  scripts fail for anyone signed into more than one Google account (common on phones), and the
   page turned away outside visitors in testing (6 Dec 2026).
 - **The shared key.** The script made its own key on first run (script property `smsKey`) and
   registered it with `sms.mjs`, which stores it in Blobs `sms` / `key`. To reset it, delete both
