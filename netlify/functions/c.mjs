@@ -1,20 +1,25 @@
 // onlinefdr.com.au/c/CODE — the "Reschedule" link in discovery call SMS reminders.
-// The booking lives in Kevin's Google Calendar; the Google script ("Discovery call SMS reminders")
-// looks it up and cancels it. This page talks to that script server-to-server, so a client's own
-// Google logins on their phone can't get in the way.
+// The Google script ("Discovery call SMS reminders") tells the website every minute which bookings have a code
+// (see sms.mjs). Tapping "Cancel" here leaves a request that the script picks up within a minute: it cancels
+// the booking in Kevin's calendar and Google emails the person the cancellation.
 // GET shows the booking; the button POSTs back here to cancel it (link previews only ever GET).
+import { getStore } from '@netlify/blobs';
 
-const SCRIPT = 'https://script.google.com/macros/s/AKfycbzrTUN9wFrOxeFHj-QdJfcjFIT_di-pSSTrCyb8S1P6svN55XUjAWlGGZ1R6gXw6Sjzuw/exec';
 const BOOK = 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ3yP7iK21uRutgQ7XYKB1hkP5p2BBpFSZIAbBlF7K2NB_ttdHyc_hYZimJ6CFXo78tEUjws867Y';
 
 export const config = { path: '/c/:code' };
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-async function ask(api, code) {
+// the booking behind a code, if it can still be rescheduled
+async function lookup(code) {
   try {
-    const r = await fetch(SCRIPT + '?api=' + api + '&c=' + encodeURIComponent(code), { redirect: 'follow' });
-    return await r.json();
+    const store = getStore('sms');
+    if (await store.get('x/' + code) || await store.get('gone/' + code)) return { ok: false };
+    const data = await store.get('bookings', { type: 'json' });
+    const bk = data && data.map && data.map[code];
+    if (!bk || bk.end < Date.now()) return { ok: false };
+    return { ok: true, when: bk.when };
   } catch (e) {
     return { ok: false, error: true };
   }
@@ -59,7 +64,11 @@ export default async (req, context) => {
   if (!code) return gone();
 
   if (req.method === 'POST') {
-    const r = await ask('cancel', code);
+    const r = await lookup(code);
+    if (r.ok) {
+      try { await getStore('sms').setJSON('x/' + code, { at: Date.now() }); }
+      catch (e) { return failed(); }
+    }
     if (r.ok) return page(`<h1>Your call is cancelled</h1>
 <p>Now pick a new time. You'll get a new invite by email.</p>
 <a class="btn main" href="${BOOK}">Pick a new time</a>`);
@@ -67,13 +76,13 @@ export default async (req, context) => {
   }
 
   if (url.searchParams.get('keep') === '1') {
-    const r = await ask('info', code);
+    const r = await lookup(code);
     if (!r.ok) return r.error ? failed() : gone();
     return page(`<h1>No change made</h1>
 <p>Your call is still booked for <span class="when">${esc(r.when)}</span>. See you then.</p>`);
   }
 
-  const r = await ask('info', code);
+  const r = await lookup(code);
   if (!r.ok) return r.error ? failed() : gone();
   return page(`<h1>Reschedule your discovery call</h1>
 <p>Your call is booked for <span class="when">${esc(r.when)}</span>.</p>
