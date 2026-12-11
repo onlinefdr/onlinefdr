@@ -305,13 +305,16 @@ def build_page(
             while "\n\n\n" in page_html:
                 page_html = page_html.replace("\n\n\n", "\n\n")
 
+    # ChatGPT business profile verification (added 11 Dec 2026): homepage only.
+    verify_tag = '\n  <meta name="business-profile-verification" content="WhA7swkk4qJT6tlPNYfL7lFyneeoQdBG96oW3s8FC0c">' if canonical == "/" else ""
+
     schema_block = f'<script type="application/ld+json">{schema_json}</script>' if schema_json else ""
 
     html = f"""<!DOCTYPE html>
 <html lang="en-AU">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">{verify_tag}
 {GTAG}
   <title>{title}</title>
   <meta name="description" content="{meta_desc}">
